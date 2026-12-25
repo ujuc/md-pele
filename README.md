@@ -6,11 +6,11 @@ draws it in the browser.
 
 ## Install
 
-md-pele is not on PyPI yet. Install it from a checkout of this repository:
-
 ```shell
-uv pip install .
+uv add md-pele
 ```
+
+or `pip install md-pele`.
 
 ## Usage
 

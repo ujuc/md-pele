@@ -6,11 +6,11 @@ draws it in the browser.
 
 ## Install
 
-md-pele is not on PyPI yet. Install it from a checkout of this repository:
-
 ```shell
-uv pip install .
+uv add md-pele
 ```
+
+or `pip install md-pele`.
 
 ## Usage
 
@@ -72,3 +72,11 @@ they need network access. Open the pages they write to `tests/output/` to look a
 runs only the scenarios that need neither a browser nor the network.
 
 CI runs all of this on every pull request, in Chromium, Firefox and WebKit.
+
+### Releasing
+
+Versions are `YY.MM.PATCH`, and the month has no leading zero: January 2027 is `27.1.0`. Set the version
+with `uv version <version>`, merge it into `main`, then tag that commit `v<version>` and push the tag. The
+release workflow checks that the tag matches, tests the built files and publishes them to
+[PyPI](https://pypi.org/project/md-pele/). A published version cannot be replaced, so a release that
+went wrong is fixed by a new version, never by moving the tag.

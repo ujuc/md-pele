@@ -11,8 +11,16 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["markdown>=3.6"]
+keywords = ["markdown", "mermaid", "pele", "diagram"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Documentation",
+    "Topic :: Text Processing :: Markup :: Markdown",
+]
 
 [project.urls]
+Repository = "https://github.com/ujuc/md-pele"
+Issues = "https://github.com/ujuc/md-pele/issues"
 Pele = "https://pele.run/"
 
 [dependency-groups]

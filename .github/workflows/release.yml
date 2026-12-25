@@ -66,3 +66,18 @@ jobs:
       - name: Generate PEP 740 attestations
         uses: astral-sh/attest-action@feb3cb0c981e24ce823147a4d0027be06c8276d5 # v0.0.8
       - run: uv publish
+
+  # After the upload, so that a release page always has its files on PyPI. A job of its own, so that
+  # the token that can write to the repository never meets the one that can publish.
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the release
+    steps:
+      - name: Create the GitHub release with generated notes
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

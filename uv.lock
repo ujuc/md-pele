@@ -260,7 +260,7 @@ wheels = [
 
 [[package]]
 name = "md-pele"
-version = "26.12.0"
+version = "26.12.1"
 source = { editable = "." }
 dependencies = [
     { name = "markdown" },

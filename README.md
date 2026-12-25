@@ -61,6 +61,11 @@ uv run playwright install chromium
 uv run pytest
 ```
 
-The browser tests draw every [official Pele example](https://pele.run/examples) with Pele from the CDN, so
+The tests are Gherkin scenarios in `tests/features/`, run by
+[pytest-bdd](https://pytest-bdd.readthedocs.io/); their steps are in `tests/conftest.py` and the two
+`tests/test_*.py` files.
+
+The browser scenarios draw every [official Pele example](https://pele.run/examples) with Pele from the CDN, so
 they need network access. Open the pages they write to `tests/output/` to look at the result. Add
-`--browser firefox` or `--browser webkit` to use another browser.
+`--browser firefox` or `--browser webkit` to use another browser. `uv run pytest tests/test_md_pele.py`
+runs only the scenarios that need neither a browser nor the network.

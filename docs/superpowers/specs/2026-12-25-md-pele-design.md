@@ -50,7 +50,11 @@ Options come from the site's configuration only, never from the diagram's author
 ## Test environment
 
 - Input: all of Pele's official example pages (32 types, 601 diagrams), stored unmodified in `tests/examples/`.
-- Unit tests check the HTML. Browser tests (Playwright) convert each page, load Pele from the real CDN and
+- Tests are Gherkin scenarios in `tests/features/`, run by pytest-bdd (BDD, asked for on 2026-12-25).
+  Documents are written as they would be in Markdown; a JSON string is used only for whitespace a
+  feature file cannot show. The examples tables name the 32 example types: update them, and the count
+  in `page.feature`, when the examples are fetched again.
+- Unit scenarios check the HTML. Browser scenarios (Playwright) convert each page, load Pele from the real CDN and
   check that every diagram is identical to the original source mounted by Pele directly.
 - Ruff lints and formats, ty checks types, uv manages the environment and the lock file.
 - The browser tests need network access and fail without it, on purpose.

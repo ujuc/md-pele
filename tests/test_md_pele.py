@@ -1,83 +1,146 @@
+"""Scenarios that need neither a browser nor the network."""
+
 import html
+import json
 import re
+from pathlib import Path
 
 import markdown
 import pytest
+from pytest_bdd import given, parsers, scenarios, then, when
 
 import md_pele
 
+README = Path(__file__).parent.parent / "README.md"
+DIAGRAM = "```mermaid\na\n```"
 
-def convert(text, *extra, **config):
-    return markdown.markdown(
-        text, extensions=["md_pele", *extra], extension_configs={"md_pele": config}
-    )
+scenarios("features/fences.feature", "features/page.feature", "features/settings.feature")
 
 
 def sources(output):
-    return [
-        html.unescape(s)
-        for s in re.findall(r'<pre class="mermaid">\n(.*?)</pre>', output, re.DOTALL)
-    ]
+    found = re.findall(r'<pre class="mermaid">\n(.*?)</pre>', output, re.DOTALL)
+    return [html.unescape(s) for s in found]
 
 
-@pytest.mark.parametrize("fence", ["```", "~~~", "`````"])
-@pytest.mark.parametrize("name", ["mermaid", "Mermaid", " mermaid  "])
-def test_fence_becomes_pre(fence, name):
-    out = convert(f"before\n{fence}{name}\ngraph LR\n\n  A-->B\n{fence}\nafter")
-    assert sources(out) == ["graph LR\n\n  A-->B\n"]
-    assert "<p>before</p>" in out and "<p>after</p>" in out
+@given("a Markdown instance with md_pele", target_fixture="instance")
+def _():
+    return markdown.Markdown(extensions=["md_pele"])
 
 
-def test_source_is_escaped():
-    out = convert('```mermaid\ngraph LR\n A["x<br/>y &amp; </pre><script>alert(1)</script>"]\n```')
-    assert "<br/>" not in out and "alert(1)</script>" not in out
-    assert sources(out) == ['graph LR\n A["x<br/>y &amp; </pre><script>alert(1)</script>"]\n']
+@given("the md_pele options hold a Python function")
+def _(settings):
+    settings["options"] = {"icons": print}
 
 
-def test_script_only_with_diagrams_and_only_once():
-    assert "<script" not in convert("# title\n\n```python\nx\n```", "fenced_code")
-    out = convert("```mermaid\na\n```\n\n```mermaid\nb\n```")
-    assert out.count("<script src=") == 1 and out.count("pele.mount(") == 1
-    assert "<p>" not in out
+@when("it converts a document with a diagram", target_fixture="first")
+def _(instance):
+    return instance.convert(DIAGRAM)
 
 
-@pytest.mark.parametrize("extra", [(), ("fenced_code",), ("fenced_code", "codehilite"), ("extra",)])
-def test_other_fences_are_untouched(extra):
-    text = "```python\nx = 1\n```\n\n````markdown\n```mermaid\ngraph LR\n```\n````\n"
-    assert convert(text, *extra) == markdown.markdown(text, extensions=list(extra))
+@when("after a reset it converts a document without one", target_fixture="second")
+def _(instance):
+    return instance.reset().convert("plain")
 
 
-@pytest.mark.parametrize(
-    "before",
-    ['```{.python title="`x`"}\nx\n```', "Title\n~~~~~~~~~~~~", "~~~~~~\nnot closed by\n~~~"],
+@when("the usage example in the README is run", target_fixture="output")
+def _():
+    scope = {}
+    code = re.findall(
+        r"^````python\n(.*?)^````$", README.read_text("utf-8"), re.MULTILINE | re.DOTALL
+    )
+    # The code is this repository's own README.
+    exec(code[0], scope)  # noqa: S102
+    return scope["html"]
+
+
+@when(
+    parsers.parse("the document is converted by a PeleExtension object with the options {options}"),
+    target_fixture="output",
 )
-def test_text_before_a_diagram_does_not_swallow_it(before):
-    out = convert(f"{before}\n\n```mermaid\nA\n```\n\n~~~~~\n", "fenced_code", "attr_list")
-    assert sources(out) == ["A\n"]
+def _(document, options):
+    extension = md_pele.PeleExtension(options=json.loads(options))
+    return markdown.markdown(document, extensions=[extension])
 
 
-def test_unclosed_fence_is_untouched():
-    text = "```mermaid\ngraph LR\n"
-    assert convert(text) == markdown.markdown(text)
+@then("the diagram source is:")
+def _(output, docstring):
+    assert sources(output) == [docstring + "\n"]
 
 
-def test_default_url_is_pinned_with_integrity():
-    out = convert("```mermaid\na\n```")
-    assert f"/pele@{md_pele.VERSION}/" in out and f'integrity="{md_pele.INTEGRITY}"' in out
+@then("every diagram source is exactly as written")
+def _(output, written):
+    assert sources(output) == written
 
 
-def test_custom_url_is_escaped_and_drops_integrity():
-    out = convert("```mermaid\na\n```", url='/js/pele.js?a=1&b="')
-    assert 'src="/js/pele.js?a=1&amp;b=&quot;"' in out and "integrity" not in out
+@then(parsers.parse('the output contains "{text}"'))
+def _(output, text):
+    assert text in output
 
 
-def test_options_reach_mount_and_cannot_close_the_script():
-    out = convert("```mermaid\na\n```", options={"zoom": False, "fontFamily": "</script>"})
-    assert '{"zoom": false, "fontFamily": "\\u003c/script>"}' in out
-    assert out.count("</script>") == 2
+@then("the output contains:")
+def _(output, docstring):
+    assert docstring in output
 
 
-def test_instance_can_be_reused():
-    md = markdown.Markdown(extensions=["md_pele"])
-    assert "<script" in md.convert("```mermaid\na\n```")
-    assert "<script" not in md.reset().convert("plain")
+@then(
+    parsers.re(r'"(?P<text>.+)" appears (?P<count>\d+) times? in the output'),
+    converters={"count": int},
+)
+def _(output, text, count):
+    assert output.count(text) == count
+
+
+@then(
+    parsers.re(
+        r"the page has (?P<count>\d+) diagram blocks?, "
+        "as many as fenced_code finds mermaid blocks"
+    ),
+    converters={"count": int},
+)
+def _(output, document, count):
+    by_fenced_code = markdown.markdown(document, extensions=["fenced_code"])
+    assert by_fenced_code.count("language-mermaid") == count
+    assert output.count('<pre class="mermaid">') == count
+    assert "language-mermaid" not in output
+    assert output.count("<script src=") == min(count, 1)
+
+
+@then("the output is the same as without md_pele")
+def _(output, document, extensions):
+    assert output == markdown.markdown(document, extensions=extensions)
+
+
+@then("only the first output loads Pele")
+def _(first, second):
+    assert "<script" in first and "<script" not in second
+
+
+@then(parsers.parse("they hold {diagrams:d} diagrams on {count:d} pages"))
+def _(pages, diagrams, count):
+    assert len(pages) == count
+    assert sum(p.read_text("utf-8").count("```mermaid\n") for p in pages) == diagrams
+
+
+@then("the examples tables name every page")
+def _(pages):
+    # A page missing from a table would not be converted or drawn, and nothing else would say so.
+    for feature in ("page", "browser"):
+        text = (README.parent / "tests" / "features" / f"{feature}.feature").read_text("utf-8")
+        rows = re.findall(r"^ +\| (\w+) +\|$", text, re.MULTILINE)
+        assert rows == ["type", *(p.stem for p in pages)]
+
+
+@then("the script URL names the pinned Pele version")
+def _(output):
+    assert f'src="https://cdn.jsdelivr.net/npm/pele@{md_pele.VERSION}/' in output
+
+
+@then("the script carries the pinned integrity hash")
+def _(output):
+    assert f'integrity="{md_pele.INTEGRITY}" crossorigin="anonymous"' in output
+
+
+@then("converting the document raises a TypeError")
+def _(document, settings):
+    with pytest.raises(TypeError):
+        markdown.markdown(document, extensions=["md_pele"], extension_configs={"md_pele": settings})

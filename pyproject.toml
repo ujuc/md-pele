@@ -19,6 +19,7 @@ Pele = "https://pele.run/"
 dev = [
     "pygments",
     "pytest",
+    "pytest-bdd>=9.0.1",
     "pytest-playwright",
     "ruff>=0.17.8",
     "ty>=1.5.0",

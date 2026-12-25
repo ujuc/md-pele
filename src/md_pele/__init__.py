@@ -59,7 +59,7 @@ class PeleExtension(Extension):
         url = self.getConfig("url")
         # crossorigin is required for the browser to check the hash of a file from another origin.
         integrity = f' integrity="{INTEGRITY}" crossorigin="anonymous"' if url == URL else ""
-        options = json.dumps(self.getConfig("options")).replace("<", "\\u003c")
+        options = json.dumps(self.getConfig("options") or {}).replace("<", "\\u003c")
         # Drawing in a <div> keeps the page's code block font, colors and clipping off the diagram, and
         # leaves nothing for the script of a second converted document on the page to draw again.
         script = f"""<script src="{html.escape(url)}"{integrity}></script>

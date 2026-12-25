@@ -1,0 +1,33 @@
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
+
+[project]
+name = "md-pele"
+version = "0.1.0"
+description = "Python-Markdown extension that draws Mermaid diagrams with Pele"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["markdown>=3.6"]
+
+[project.urls]
+Pele = "https://pele.run/"
+
+[dependency-groups]
+dev = [
+    "pygments",
+    "pytest",
+    "pytest-playwright",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+# Official Pele pages, kept byte for byte. Ruff also formats code in Markdown files.
+extend-exclude = ["tests/examples"]

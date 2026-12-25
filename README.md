@@ -44,7 +44,8 @@ is in a `<div class="mermaid">`.
 - Diagrams need JavaScript and access to the script. Without them readers see the diagram source.
 - Wide diagrams with zoom buttons can be cut off in print. Set `options` to `{"zoom": False}` for pages
   meant for print.
-- Mermaid blocks indented inside lists or quotes are not converted.
+- Mermaid blocks indented inside lists or quotes are not converted, and neither are fences named
+  through attributes, such as `` ```{.mermaid} ``.
 - Options that take JavaScript functions (`math`, `icons`) are not supported.
 
 ## Development

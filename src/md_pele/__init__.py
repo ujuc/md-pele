@@ -38,7 +38,8 @@ class PelePreprocessor(Preprocessor):
                 return match[0]
             found = True
             source = html.escape(match["code"], quote=False)
-            placeholder = self.md.htmlStash.store(f'<pre class="mermaid">{source}</pre>')
+            # An HTML parser drops one newline right after <pre>; the spare one keeps the source's.
+            placeholder = self.md.htmlStash.store(f'<pre class="mermaid">\n{source}</pre>')
             return f"\n{placeholder}\n"
 
         text = FENCE.sub(replace, "\n".join(lines))

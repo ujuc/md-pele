@@ -15,7 +15,8 @@ def convert(text, *extra, **config):
 
 def sources(output):
     return [
-        html.unescape(s) for s in re.findall(r'<pre class="mermaid">(.*?)</pre>', output, re.DOTALL)
+        html.unescape(s)
+        for s in re.findall(r'<pre class="mermaid">\n(.*?)</pre>', output, re.DOTALL)
     ]
 
 

@@ -29,6 +29,8 @@ A Python-Markdown extension that takes the same input as
    mermaid block quoted inside a longer fence stays code, and replaces `mermaid`/`Mermaid` fences
    (backticks or tildes) with `<pre class="mermaid">`.
 2. The source is HTML-escaped. Unescaped, `<br/>` would vanish from labels and `<script>` would run.
+   A newline follows `<pre>`, because an HTML parser drops the first one and the source may start with
+   a blank line.
 3. If the document has a diagram, one `<script src>` and one inline script go at the end.
 4. The inline script swaps each `<pre>` for a `<div class="mermaid">` and mounts the diagram there. The
    page's code block styles (monospace font, dark background, `overflow`) would otherwise reach the

@@ -70,3 +70,5 @@ The browser scenarios draw every [official Pele example](https://pele.run/exampl
 they need network access. Open the pages they write to `tests/output/` to look at the result. Add
 `--browser firefox` or `--browser webkit` to use another browser. `uv run pytest tests/test_md_pele.py`
 runs only the scenarios that need neither a browser nor the network.
+
+CI runs all of this on every pull request, in Chromium, Firefox and WebKit.

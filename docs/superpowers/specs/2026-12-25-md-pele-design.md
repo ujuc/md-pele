@@ -58,6 +58,8 @@ Options come from the site's configuration only, never from the diagram's author
   check that every diagram is identical to the original source mounted by Pele directly.
 - Ruff lints and formats, ty checks types, uv manages the environment and the lock file.
 - The browser tests need network access and fail without it, on purpose.
+- CI (GitHub Actions) runs the lint and type checks, the unit tests on every supported Python with the
+  locked and the oldest supported Markdown, and the browser tests in Chromium, Firefox and WebKit.
 
 ## Upgrading Pele
 
